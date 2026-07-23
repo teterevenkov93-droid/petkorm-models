@@ -1,0 +1,386 @@
+<title>Матрица 510 — 3D-модель</title>
+<style>
+  :root{
+    --paper:#eef0f2; --sheet:#fbfcfd; --ink:#1b222b; --muted:#5c6672;
+    --line:#c7cdd5; --frame:#39424e; --accent:#2e66a4; --accent-soft:#e3ecf6;
+    --amber:#a06a1f; --green:#2f7a4d; --viewport:#e6e9ed;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#101318; --sheet:#181c22; --ink:#e4e8ed; --muted:#98a1ac;
+      --line:#333b46; --frame:#4a5563; --accent:#6fa0d6; --accent-soft:#22303f;
+      --amber:#d09a4a; --green:#6cb388; --viewport:#12161b;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#101318; --sheet:#181c22; --ink:#e4e8ed; --muted:#98a1ac;
+    --line:#333b46; --frame:#4a5563; --accent:#6fa0d6; --accent-soft:#22303f;
+    --amber:#d09a4a; --green:#6cb388; --viewport:#12161b;
+  }
+  :root[data-theme="light"]{
+    --paper:#eef0f2; --sheet:#fbfcfd; --ink:#1b222b; --muted:#5c6672;
+    --line:#c7cdd5; --frame:#39424e; --accent:#2e66a4; --accent-soft:#e3ecf6;
+    --amber:#a06a1f; --green:#2f7a4d; --viewport:#e6e9ed;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Bahnschrift SemiCondensed",Bahnschrift,"Segoe UI",Roboto,system-ui,sans-serif;
+    padding:24px 16px 48px;
+  }
+  .mono{font-family:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace}
+  .sheet{
+    max-width:1180px;margin:0 auto;background:var(--sheet);
+    border:1.5px solid var(--frame);outline:1px solid var(--line);outline-offset:4px;
+    padding:0;
+  }
+  header.bar{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+    border-bottom:1.5px solid var(--frame);padding:14px 20px;
+  }
+  header.bar h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  header.bar .sub{color:var(--muted);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .cell{padding:16px 20px;min-width:0}
+  .cell + .cell{border-left:1.5px solid var(--frame)}
+  @media (max-width:900px){.cell + .cell{border-left:none;border-top:1.5px solid var(--frame)}}
+  .cell h2{
+    margin:0 0 10px;font-size:11.5px;font-weight:600;color:var(--muted);
+    letter-spacing:.14em;text-transform:uppercase;
+  }
+  .viewport-wrap{position:relative}
+  canvas#gl{
+    display:block;width:100%;height:480px;background:var(--viewport);
+    border:1px solid var(--line);cursor:grab;touch-action:none;
+  }
+  canvas#gl:active{cursor:grabbing}
+  .views{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  .views button{
+    font:inherit;font-size:12.5px;letter-spacing:.04em;color:var(--ink);
+    background:none;border:1px solid var(--line);padding:5px 12px;cursor:pointer;
+  }
+  .views button:hover{border-color:var(--accent);color:var(--accent)}
+  .views button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .hint{color:var(--muted);font-size:12px;margin-left:auto}
+  svg.section{width:100%;height:auto;display:block}
+  .partline{fill:var(--accent-soft);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+  .dim{stroke:var(--accent);stroke-width:1;fill:none}
+  .ext{stroke:var(--accent);stroke-width:.7;opacity:.65}
+  .dimtxt{fill:var(--accent);font-size:12px;font-family:"Cascadia Mono",Consolas,monospace;
+    paint-order:stroke;stroke:var(--sheet);stroke-width:3px;stroke-linejoin:round}
+  .leadtxt{fill:var(--muted);font-size:11px;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:5.5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td.v{font-family:"Cascadia Mono",Consolas,monospace;white-space:nowrap;font-size:12.5px}
+  .src{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .src::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+  .src.m::before{background:var(--accent)} .src.g::before{background:var(--green)} .src.e::before{background:var(--amber)}
+  .notes{border-top:1.5px solid var(--frame);padding:14px 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.notes{grid-template-columns:1fr}}
+  .notes h2{margin:0 0 8px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+  .notes ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
+  .notes li{margin-bottom:4px}
+  footer.stamp{
+    border-top:1.5px solid var(--frame);display:flex;flex-wrap:wrap;
+    font-size:12px;color:var(--muted)
+  }
+  footer.stamp div{padding:10px 20px;border-right:1px solid var(--line)}
+  footer.stamp div:last-child{border-right:none}
+  footer.stamp b{color:var(--ink);font-weight:600}
+</style>
+
+<div class="sheet">
+  <header class="bar">
+    <h1>Матрица экструдера · петкорм</h1>
+    <span class="sub">3D-модель по фото · L 510 мм · PE-UHMW</span>
+  </header>
+
+  <div class="grid">
+    <section class="cell viewport-wrap">
+      <h2>Объёмная модель</h2>
+      <canvas id="gl"></canvas>
+      <div class="views">
+        <button data-v="iso">Изометрия</button>
+        <button data-v="front">Спереди</button>
+        <button data-v="side">Сбоку</button>
+        <button data-v="top">Сверху</button>
+        <span class="hint">вращение — мышью, масштаб — колесом</span>
+      </div>
+    </section>
+
+    <section class="cell">
+      <h2>Сечение (фронтальный профиль)</h2>
+      <div id="secbox"></div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <div>
+      <h2>Параметры</h2>
+      <table>
+        <tr><th>Параметр</th><th>Значение</th><th>Источник</th></tr>
+        <tr><td>Длина</td><td class="v">510 мм</td><td><span class="src g">задано</span></td></tr>
+        <tr><td>Ширина фланца (полки)</td><td class="v">110 мм</td><td><span class="src m">замер по фото</span></td></tr>
+        <tr><td>Толщина фланца</td><td class="v">12 мм</td><td><span class="src e">оценка</span></td></tr>
+        <tr><td>Ширина тела</td><td class="v">85 мм</td><td><span class="src m">замер по фото</span></td></tr>
+        <tr><td>Фаска нижних углов тела</td><td class="v">10×45°</td><td><span class="src e">оценка</span></td></tr>
+        <tr><td>Хвостовик (низ)</td><td class="v">55 × 15 мм</td><td><span class="src g">высота задана</span></td></tr>
+        <tr><td>Низ → верх фланца</td><td class="v">66 мм</td><td><span class="src m">замер по фото</span></td></tr>
+        <tr><td>Полная высота (по пику)</td><td class="v">110 мм</td><td><span class="src e">оценка</span></td></tr>
+        <tr><td>Гребень: основание</td><td class="v">70 мм</td><td><span class="src e">оценка</span></td></tr>
+        <tr><td>Волны гребня по длине</td><td class="v">9 шт × ~57 мм, глуб. 20</td><td><span class="src e">оценка</span></td></tr>
+        <tr><td>Масса (PE-UHMW, 0.94 г/см³)</td><td class="v">≈ 3.0 кг</td><td><span class="src e">расчёт</span></td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Уточнить по месту</h2>
+      <ul>
+        <li>Толщина фланца и полная высота по пику — на фото линейка не даёт точного отсчёта.</li>
+        <li>Число и глубина волн гребня по длине 510 мм (в модели 9 волн с шагом ~57 мм).</li>
+        <li>Форма вогнутых щёк гребня — сейчас дуга, подобранная по фото.</li>
+        <li>В чертеже стеллажа масса матрицы указана 5 кг, расчёт по модели даёт ~3 кг — возможно, размеры сечения больше или материал плотнее.</li>
+        <li>Все размеры правятся в одном месте — сообщите поправки, обновлю модель и STL.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="stamp">
+    <div>Изделие: <b>матрица 510</b></div>
+    <div>Материал: <b>PE-UHMW, белый</b></div>
+    <div>Файл: <b class="mono">матрица_510мм.stl</b></div>
+    <div>Дата: <b>23.07.2026</b></div>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* ---------- геометрия (та же, что в генераторе STL) ---------- */
+const P = {
+  L:510, footW:55, footH:15, stepW:65, bodyW:85, chamfer:10, bodyTop:54,
+  flangeW:110, flangeTop:66, crestBase:70, peakY:110, scallopDepth:20,
+  scallops:9, flankCtrlX:0.32, flankCtrlY:0.20, flankPts:14, slicesPerScallop:20
+};
+function crestHeight(z){
+  const pitch = P.L/P.scallops; let u = (z%pitch)/pitch; if(u<0)u+=1;
+  return P.peakY - P.scallopDepth*Math.sin(Math.PI*u);
+}
+function section(hz){
+  const fw=P.footW/2, sw=P.stepW/2, bw=P.bodyW/2, gw=P.flangeW/2, cw=P.crestBase/2;
+  const right=[[fw,0],[fw,P.footH],[sw,P.footH],[bw,P.footH+P.chamfer],[bw,P.bodyTop],
+               [gw,P.bodyTop],[gw,P.flangeTop],[cw,P.flangeTop]];
+  const cx=cw*P.flankCtrlX, cy=P.flangeTop+(hz-P.flangeTop)*P.flankCtrlY;
+  for(let i=1;i<=P.flankPts;i++){
+    const t=i/P.flankPts, s=1-t;
+    right.push([s*s*cw+2*s*t*cx, s*s*P.flangeTop+2*s*t*cy+t*t*hz]);
+  }
+  const loop=right.slice();
+  for(let i=right.length-2;i>=0;i--) loop.push([-right[i][0],right[i][1]]);
+  return loop;
+}
+function earcut(pts){
+  const idx=pts.map((_,i)=>i), tris=[];
+  const a2=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const inT=(p,a,b,c)=>a2(a,b,p)>=-1e-9&&a2(b,c,p)>=-1e-9&&a2(c,a,p)>=-1e-9;
+  let g=0;
+  while(idx.length>3&&g++<100000){
+    let cl=false;
+    for(let i=0;i<idx.length;i++){
+      const i0=idx[(i+idx.length-1)%idx.length], i1=idx[i], i2=idx[(i+1)%idx.length];
+      const a=pts[i0],b=pts[i1],c=pts[i2];
+      if(a2(a,b,c)<=1e-9)continue;
+      let ok=true;
+      for(const j of idx){ if(j===i0||j===i1||j===i2)continue; if(inT(pts[j],a,b,c)){ok=false;break;} }
+      if(ok){tris.push([i0,i1,i2]);idx.splice(i,1);cl=true;break;}
+    }
+    if(!cl)break;
+  }
+  if(idx.length===3)tris.push([idx[0],idx[1],idx[2]]);
+  return tris;
+}
+function buildMesh(){
+  const slices=P.scallops*P.slicesPerScallop, v=[];
+  let prev=null, prevZ=0;
+  const push=(a,b,c)=>{v.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);};
+  for(let k=0;k<=slices;k++){
+    const z=k/slices*P.L, sec=section(crestHeight(z));
+    if(prev){
+      const n=sec.length;
+      for(let i=0;i<n;i++){
+        const j=(i+1)%n;
+        const a=[prev[i][0],prev[i][1],prevZ], b=[prev[j][0],prev[j][1],prevZ];
+        const c=[sec[j][0],sec[j][1],z], d=[sec[i][0],sec[i][1],z];
+        push(a,b,d); push(b,c,d);
+      }
+    }
+    prev=sec; prevZ=z;
+  }
+  const s0=section(crestHeight(0)), sL=section(crestHeight(P.L));
+  for(const [a,b,c] of earcut(s0)) push([s0[a][0],s0[a][1],0],[s0[c][0],s0[c][1],0],[s0[b][0],s0[b][1],0]);
+  for(const [a,b,c] of earcut(sL)) push([sL[a][0],sL[a][1],P.L],[sL[b][0],sL[b][1],P.L],[sL[c][0],sL[c][1],P.L]);
+  // плоские нормали
+  const pos=new Float32Array(v), nrm=new Float32Array(v.length);
+  for(let i=0;i<v.length;i+=9){
+    const ux=v[i+3]-v[i], uy=v[i+4]-v[i+1], uz=v[i+5]-v[i+2];
+    const wx=v[i+6]-v[i], wy=v[i+7]-v[i+1], wz=v[i+8]-v[i+2];
+    let nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx;
+    const l=Math.hypot(nx,ny,nz)||1; nx/=l;ny/=l;nz/=l;
+    for(let k=0;k<3;k++){nrm[i+k*3]=nx;nrm[i+k*3+1]=ny;nrm[i+k*3+2]=nz;}
+  }
+  return {pos,nrm,count:v.length/3};
+}
+
+/* ---------- WebGL просмотрщик ---------- */
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl',{alpha:true,antialias:true});
+if(gl){
+  const vs=`attribute vec3 aP;attribute vec3 aN;uniform mat4 uMVP;varying vec3 vN;varying vec3 vP;
+    void main(){gl_Position=uMVP*vec4(aP,1.0);vN=aN;vP=aP;}`;
+  const fs=`precision mediump float;varying vec3 vN;varying vec3 vP;uniform vec3 uEye;uniform vec3 uCol;
+    void main(){
+      vec3 N=normalize(vN);
+      vec3 L1=normalize(vec3(.45,.85,.5));
+      vec3 L2=normalize(vec3(-.7,.1,-.55));
+      float d=.36+.55*max(dot(N,L1),0.)+.20*max(dot(N,L2),0.);
+      vec3 V=normalize(uEye-vP);
+      float sp=pow(max(dot(reflect(-L1,N),V),0.),36.)*.22;
+      float rim=pow(1.-max(dot(N,V),0.),3.)*.10;
+      gl_FragColor=vec4(uCol*d+vec3(sp+rim),1.0);
+    }`;
+  function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+  const prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(prog); gl.useProgram(prog);
+
+  const mesh=buildMesh();
+  function attr(name,data){
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(prog,name);
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+  }
+  attr('aP',mesh.pos); attr('aN',mesh.nrm);
+  const uMVP=gl.getUniformLocation(prog,'uMVP'),
+        uEye=gl.getUniformLocation(prog,'uEye'),
+        uCol=gl.getUniformLocation(prog,'uCol');
+  gl.enable(gl.DEPTH_TEST);
+
+  const T=[0,55,255];
+  let th=Math.PI*0.72, ph=0.42, dist=820;
+  const views={iso:[Math.PI*0.72,0.42,820],front:[Math.PI,0.06,780],side:[Math.PI/2,0.10,900],top:[Math.PI,1.35,900]};
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let auto=!reduce;
+
+  function persp(f,asp,n,fr){
+    const t=1/Math.tan(f/2), out=new Float32Array(16);
+    out[0]=t/asp;out[5]=t;out[10]=(fr+n)/(n-fr);out[11]=-1;out[14]=2*fr*n/(n-fr);
+    return out;
+  }
+  function look(e,t){
+    let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2];
+    let l=Math.hypot(zx,zy,zz);zx/=l;zy/=l;zz/=l;
+    let xx=zz,xz=-zx; l=Math.hypot(xx,xz)||1e-6;xx/=l;xz/=l; // up=(0,1,0)
+    const yx=zy*xz, yy=zz*xx-zx*xz, yz=-zy*xx;
+    return new Float32Array([xx,yx,zx,0, 0,yy,zy,0, xz,yz,zz,0,
+      -(xx*e[0]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]);
+  }
+  function mul(a,b){
+    const o=new Float32Array(16);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+      let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;
+    }
+    return o;
+  }
+  function draw(){
+    const dpr=Math.min(devicePixelRatio||1,2);
+    const w=canvas.clientWidth*dpr|0, h=canvas.clientHeight*dpr|0;
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    gl.viewport(0,0,w,h);
+    gl.clearColor(0,0,0,0);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const cp=Math.cos(ph), e=[T[0]+dist*cp*Math.sin(th), T[1]+dist*Math.sin(ph), T[2]+dist*cp*Math.cos(th)];
+    const mvp=mul(persp(0.66,canvas.clientWidth/Math.max(canvas.clientHeight,1),10,6000),look(e,T));
+    gl.uniformMatrix4fv(uMVP,false,mvp);
+    gl.uniform3f(uEye,e[0],e[1],e[2]);
+    gl.uniform3f(uCol,0.93,0.94,0.92);
+    gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+  }
+  function frame(){ if(auto)th+=0.0035; draw(); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+
+  const ptrs=new Map(); let pinch=0;
+  canvas.addEventListener('pointerdown',e=>{
+    auto=false; ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    canvas.setPointerCapture(e.pointerId);
+    if(ptrs.size===2){const a=[...ptrs.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!ptrs.has(e.pointerId))return;
+    const p=ptrs.get(e.pointerId);
+    if(ptrs.size===1){
+      th-=(e.clientX-p[0])*0.006;
+      ph=Math.max(-1.45,Math.min(1.45,ph+(e.clientY-p[1])*0.006));
+    }
+    ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptrs.size===2){
+      const a=[...ptrs.values()], d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+      if(pinch>0)dist=Math.max(250,Math.min(3000,dist*pinch/d));
+      pinch=d;
+    }
+  });
+  const up=e=>{ptrs.delete(e.pointerId);pinch=0;};
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();auto=false;
+    dist=Math.max(250,Math.min(3000,dist*(1+e.deltaY*0.0012)));
+  },{passive:false});
+  document.querySelectorAll('.views button').forEach(b=>{
+    b.addEventListener('click',()=>{auto=false;[th,ph,dist]=views[b.dataset.v];});
+  });
+}else{
+  canvas.replaceWith(Object.assign(document.createElement('p'),
+    {textContent:'WebGL недоступен в этом браузере — см. сечение справа и STL-файл.'}));
+}
+
+/* ---------- SVG сечение с размерами ---------- */
+(function(){
+  const s=3, minX=-90, maxX=80, minY=-36, maxY=127;
+  const W=(maxX-minX)*s, H=(maxY-minY)*s;
+  const X=x=>((x-minX)*s).toFixed(1), Y=y=>((maxY-y)*s).toFixed(1);
+  const sec=section(P.peakY);
+  let path='M'+X(sec[0][0])+' '+Y(sec[0][1]);
+  for(let i=1;i<sec.length;i++)path+=' L'+X(sec[i][0])+' '+Y(sec[i][1]);
+  path+=' Z';
+  let g='';
+  const ext=(x1,y1,x2,y2)=>{g+=`<line class="ext" x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}"/>`;};
+  function dimH(xa,xb,yf,y,label){
+    ext(xa,yf,xa,y); ext(xb,yf,xb,y);
+    g+=`<line class="dim" marker-start="url(#ah)" marker-end="url(#ah)" x1="${X(xa)}" y1="${Y(y)}" x2="${X(xb)}" y2="${Y(y)}"/>`;
+    g+=`<text class="dimtxt" x="${X((xa+xb)/2)}" y="${Y(y)-4}" text-anchor="middle">${label}</text>`;
+  }
+  function dimV(ya,yb,xf,x,label){
+    ext(xf,ya,x,ya); ext(xf,yb,x,yb);
+    g+=`<line class="dim" marker-start="url(#ah)" marker-end="url(#ah)" x1="${X(x)}" y1="${Y(ya)}" x2="${X(x)}" y2="${Y(yb)}"/>`;
+    g+=`<text class="dimtxt" x="${X(x)-5}" y="${Y((ya+yb)/2)}" text-anchor="end" dominant-baseline="middle">${label}</text>`;
+  }
+  dimH(-27.5,27.5,0,-10,'55');
+  dimH(-42.5,42.5,20,-20,'85');
+  dimH(-55,55,54,-30,'110');
+  dimH(-35,35,66,120,'70');
+  dimV(0,110,-55,-76,'110');
+  dimV(54,66,55,68,'12');
+  dimV(0,15,27.5,68,'15');
+  // фаска — выноска
+  g+=`<line class="ext" x1="${X(-38)}" y1="${Y(14)}" x2="${X(-58)}" y2="${Y(2)}"/>`;
+  g+=`<text class="leadtxt" x="${X(-59)}" y="${Y(0)}" text-anchor="end">фаска 10×45°</text>`;
+  g+=`<text class="leadtxt" x="${X(0)}" y="${Y(-34)}" text-anchor="middle">по длине: 9 волн гребня × ~57 мм, глубина 20 мм</text>`;
+  document.getElementById('secbox').innerHTML=
+    `<svg class="section" viewBox="0 0 ${W} ${H}" role="img" aria-label="Сечение матрицы с размерами">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1.5 L10 5 L0 8.5 Z" fill="var(--accent)"/></marker></defs>
+      <path class="partline" d="${path}"/>${g}</svg>`;
+})();
+</script>
