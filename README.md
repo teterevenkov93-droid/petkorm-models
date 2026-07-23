@@ -20,8 +20,12 @@ HTML-страницы с 3D-видом (вращение мышью), сечен
 параметров. Работают офлайн в любом браузере; `trolley-viewer.html` содержит
 анимацию загрузки 20 матриц и запись видео.
 
-- [matrix-viewer.html](matrix-viewer.html) — матрица
-- [trolley-viewer.html](trolley-viewer.html) — тележка
+Открыть онлайн (GitHub Pages):
+
+- **[Матрица — 3D-просмотрщик](https://teterevenkov93-droid.github.io/petkorm-models/matrix-viewer.html)**
+- **[Тележка — 3D-просмотрщик с анимацией загрузки](https://teterevenkov93-droid.github.io/petkorm-models/trolley-viewer.html)**
+
+Исходники страниц: [matrix-viewer.html](matrix-viewer.html), [trolley-viewer.html](trolley-viewer.html)
 
 ## Видео
 
